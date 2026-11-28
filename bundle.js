@@ -74241,39 +74241,67 @@ var SCENES = [
   { f: "./audio/scene2.mp3", t: "\u0627\u0644\u0644\u0651\u064E\u0627\u0645\u064F \u0627\u0644\u0652\u0642\u064E\u0645\u064E\u0631\u0650\u064A\u0651\u064E\u0629\u064F \u062A\u064F\u0643\u0652\u062A\u064E\u0628\u064F \u0648\u064E\u062A\u064F\u0646\u0652\u0637\u064E\u0642\u064F." },
   { f: "./audio/scene3.mp3", t: "\u0627\u0644\u0652\u0622\u0646\u064E \u0633\u064E\u062A\u064E\u0638\u0652\u0647\u064E\u0631\u064F \u0627\u0644\u0652\u0643\u064E\u0644\u0650\u0645\u064E\u0627\u062A\u064F \u0637\u064E\u0627\u0626\u0650\u0631\u064E\u0629\u064B \u0641\u0650\u064A \u0627\u0644\u0652\u0647\u064E\u0648\u064E\u0627\u0621\u0650." }
 ];
-var narr = { playing: false, idx: 0, el: null };
+var narr = { playing: false, idx: 0, src: null, bufs: [null, null, null] };
+async function loadSceneBuf(i6) {
+  if (i6 >= SCENES.length) return null;
+  if (!audio.ctx) return null;
+  if (narr.bufs[i6]) return narr.bufs[i6];
+  try {
+    const r = await fetch(SCENES[i6].f);
+    const b6 = await r.arrayBuffer();
+    narr.bufs[i6] = await new Promise((res) => audio.ctx.decodeAudioData(b6, res, () => res(null)));
+  } catch (e) {
+    narr.bufs[i6] = null;
+  }
+  return narr.bufs[i6];
+}
 function stopNarration() {
   narr.playing = false;
-  if (narr.el) { narr.el.pause(); narr.el = null; }
+  if (narr.src) {
+    const s8 = narr.src;
+    narr.src = null;
+    try { s8.stop(); } catch (e) {}
+  }
   if (window.speechSynthesis) speechSynthesis.cancel();
   const b = document.querySelector("#btnNarr");
   if (b) b.textContent = "\u25B6 \u0627\u0644\u0634\u0631\u062D \u0627\u0644\u0635\u0648\u062A\u064A";
 }
-function playScene(i6) {
+async function playScene(i6) {
   if (!narr.playing) return;
   if (i6 >= SCENES.length) { stopNarration(); return; }
   narr.idx = i6;
-  const sc = SCENES[i6];
-  const a = new Audio(sc.f);
-  narr.el = a;
-  a.onended = () => playScene(i6 + 1);
-  a.onerror = () => {
-    if (!narr.playing) return;
-    if (window.speechSynthesis) {
-      const u = new SpeechSynthesisUtterance(sc.t);
-      u.lang = "ar";
-      u.rate = 0.8;
-      u.onend = () => playScene(i6 + 1);
-      speechSynthesis.speak(u);
-    } else playScene(i6 + 1);
-  };
-  a.play().catch(() => a.onerror());
+  const buf = await loadSceneBuf(i6);
+  if (!narr.playing || narr.idx !== i6) return;
+  if (audio.ctx && buf) {
+    if (audio.ctx.state === "suspended") audio.ctx.resume();
+    const src = audio.ctx.createBufferSource();
+    src.buffer = buf;
+    const g = audio.ctx.createGain();
+    g.gain.value = 1;
+    src.connect(g).connect(audio.ctx.destination);
+    narr.src = src;
+    src.onended = () => {
+      if (narr.playing && narr.src === src) playScene(i6 + 1);
+    };
+    src.start();
+    statusEl.textContent = "\u0628\u064A\u062A\u0645 \u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0634\u0631\u062D \u0627\u0644\u0635\u0648\u062A\u064A...";
+    loadSceneBuf(i6 + 1);
+  } else if (window.speechSynthesis) {
+    const u = new SpeechSynthesisUtterance(SCENES[i6].t);
+    u.lang = "ar";
+    u.rate = 0.8;
+    u.onend = () => { if (narr.playing) playScene(i6 + 1); };
+    speechSynthesis.speak(u);
+  } else playScene(i6 + 1);
 }
 function toggleNarration() {
   if (narr.playing) { stopNarration(); return; }
+  if (!audio.ctx) initAudio();
+  if (audio.ctx && audio.ctx.state === "suspended") audio.ctx.resume();
   narr.playing = true;
   const b = document.querySelector("#btnNarr");
   if (b) b.textContent = "\u23F9 \u0648\u0642\u0641 \u0627\u0644\u0634\u0631\u062D";
+  statusEl.textContent = "\u062C\u0627\u0631\u064A \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u0635\u0648\u062A...";
   playScene(0);
 }
 var current = null;
