@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>بطاقة اللام الشمسية والقمرية — تجربة WebAR</title>
+<style>
+  :root{ --teal:#0F3D3E; --gold:#C4964A; --cream:#FBF3E4; --rust:#B0543A; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#0b1414;color:var(--cream);font-family:"Segoe UI",Tahoma,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+  #stage{position:fixed;inset:0;overflow:hidden}
+  #stage video, #stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:16px 16px 22px}
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .badge{background:rgba(11,20,20,.72);border:1px solid rgba(196,150,74,.5);border-radius:14px;padding:8px 14px;font-size:15px;line-height:1.35;backdrop-filter:blur(6px)}
+  .badge b{color:var(--gold);font-weight:700}
+  .status{font-size:13px;opacity:.85;margin-top:4px}
+  .bottom{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .hint{background:rgba(11,20,20,.72);border:1px solid rgba(196,150,74,.35);border-radius:14px;padding:9px 16px;font-size:15px;text-align:center;backdrop-filter:blur(6px)}
+  .row{display:flex;gap:8px;pointer-events:auto}
+  button{font-family:inherit;font-size:14px;padding:10px 16px;border-radius:12px;border:1px solid rgba(196,150,74,.6);background:rgba(15,61,62,.85);color:var(--cream);cursor:pointer}
+  button:active{transform:scale(.97)}
+  button.primary{background:var(--gold);color:#22180a;border-color:var(--gold);font-weight:700}
+  #start{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%, #12312f, #08100f 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;z-index:10}
+  #start h1{font-size:24px;line-height:1.4}
+  #start p{font-size:15px;line-height:1.7;opacity:.85;max-width:340px}
+  #start .btns{display:flex;flex-direction:column;gap:10px;width:min(320px,80vw)}
+  .hidden{display:none !important}
+  #err{position:fixed;bottom:80px;left:16px;right:16px;background:rgba(120,30,20,.9);border-radius:12px;padding:10px 14px;font-size:13px;display:none;z-index:20}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div class="hud">
+  <div class="top">
+    <div class="badge">
+      <div><b>اللام الشمسية والقمرية</b></div>
+      <div class="status" id="status">جاهز</div>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="hint" id="hint">اضغط على الشاشة: الكلمة تتفكك لحروفها، واضغط تاني: ترجع تتلم</div>
+    <div class="row">
+      <button id="btnWord">الكلمة: الشمس</button>
+      <button id="btnSound">الصوت: مفتوح</button>
+      <button id="btnMode">بدون كاميرا</button>
+    </div>
+  </div>
+</div>
+
+<div id="start">
+  <h1>بطاقة اللام الشمسية والقمرية<br><span style="color:#C4964A">تجربة WebAR</span></h1>
+  <p>وجّه الكاميرا على البطاقة المطبوعة، والكلمة هتطلع مجسمة وطايرة فوقها. اضغط على الشاشة تتفكك لحروفها، واضغط تاني ترجع تتلم.</p>
+  <div class="btns">
+    <button class="primary" id="goCam">افتح الكاميرا</button>
+    <button id="goDemo">تجربة من غير كاميرا</button>
+  </div>
+</div>
+
+<div id="err"></div>
+<script type="module" src="./bundle.js"></script>
+</body>
+</html>
