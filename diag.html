@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{background:#0b1c1c;color:#f5e6c8;font:12px sans-serif;margin:0;padding:8px}
+.row{display:flex;align-items:center;gap:10px;border-bottom:1px solid #244}
+.k{width:70px;font-family:monospace;font-size:11px;color:#8fb}
+canvas{background:#0f2626}
+</style></head><body>
+<div id="out"></div>
+<script>
+const cvs=[];
+fetch('./words3d.json').then(r=>r.json()).then(data=>{
+  const out=document.getElementById('out');
+  const keys=Object.keys(data);
+  keys.forEach((k,i)=>{
+    const w=data[k];
+    const row=document.createElement('div'); row.className='row';
+    const lab=document.createElement('div'); lab.className='k'; lab.textContent=k;
+    const c=document.createElement('canvas');
+    const S=0.28;              // world units -> px
+    c.width=Math.ceil(w.width*S)+20; c.height=340;
+    c.style.width=c.width+'px'; c.style.height=c.height+'px';
+    const ctx=c.getContext('2d');
+    ctx.translate(10, 300); ctx.scale(S,-S);
+    ctx.fillStyle='#f7ecd2';
+    for(const g of w.glyphs){
+      ctx.beginPath();
+      for(const cmd of g.cmds){
+        const o=cmd[0];
+        if(o==='M')ctx.moveTo(cmd[1]+g.x,cmd[2]+g.y);
+        else if(o==='L')ctx.lineTo(cmd[1]+g.x,cmd[2]+g.y);
+        else if(o==='Q')ctx.quadraticCurveTo(cmd[1]+g.x,cmd[2]+g.y,cmd[3]+g.x,cmd[4]+g.y);
+        else if(o==='C')ctx.bezierCurveTo(cmd[1]+g.x,cmd[2]+g.y,cmd[3]+g.x,cmd[4]+g.y,cmd[5]+g.x,cmd[6]+g.y);
+        else if(o==='Z')ctx.closePath();
+      }
+      ctx.fill();
+    }
+    row.appendChild(lab); row.appendChild(c); out.appendChild(row);
+    // per-word cluster report
+    const cl=w.clusters.map(c=>c.letter).join(',');
+    const info=document.createElement('div'); info.className='k'; info.style.width='420px'; info.textContent=cl;
+    row.appendChild(info);
+  });
+  document.title='ready';
+});
+</script></body></html>

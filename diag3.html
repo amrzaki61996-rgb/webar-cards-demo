@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{background:#0b1c1c;color:#f5e6c8;font:11px sans-serif;margin:0;padding:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cell{background:#0f2626;border-radius:6px;padding:4px}
+.cap{font-family:monospace;font-size:10px;color:#8fb;margin-bottom:2px}
+canvas{display:block;width:100%}
+</style></head><body>
+<div class="grid" id="g"></div>
+<script>
+const TW=425, S=0.5;
+fetch('./words3d.json').then(r=>r.json()).then(data=>{
+  const g=document.getElementById('g');
+  Object.keys(data).forEach(k=>{
+    const w=data[k];
+    const cell=document.createElement('div'); cell.className='cell';
+    const cap=document.createElement('div'); cap.className='cap'; cap.textContent=k;
+    cell.appendChild(cap);
+    [TW/w.width, Math.min(0.24, 425/w.width)].forEach(sc=>{
+      const c=document.createElement('canvas');
+      c.width=Math.ceil(TW*S)+30; c.height=110;
+      const ctx=c.getContext('2d');
+      ctx.translate(c.width/2, 88);
+      ctx.scale(S*sc,-S*sc);
+      ctx.fillStyle='#f7ecd2';
+      for(const gl of w.glyphs){
+        ctx.beginPath();
+        for(const cmd of gl.cmds){
+          const o=cmd[0];
+          if(o==='M')ctx.moveTo(cmd[1]+gl.x-w.width/2,cmd[2]+gl.y);
+          else if(o==='L')ctx.lineTo(cmd[1]+gl.x-w.width/2,cmd[2]+gl.y);
+          else if(o==='Q')ctx.quadraticCurveTo(cmd[1]+gl.x-w.width/2,cmd[2]+gl.y,cmd[3]+gl.x-w.width/2,cmd[4]+gl.y);
+          else if(o==='C')ctx.bezierCurveTo(cmd[1]+gl.x-w.width/2,cmd[2]+gl.y,cmd[3]+gl.x-w.width/2,cmd[4]+gl.y,cmd[5]+gl.x-w.width/2,cmd[6]+gl.y);
+          else if(o==='Z')ctx.closePath();
+        }
+        ctx.fill();
+      }
+      cell.appendChild(c);
+    });
+    g.appendChild(cell);
+  });
+  document.title='ready';
+});
+</script></body></html>

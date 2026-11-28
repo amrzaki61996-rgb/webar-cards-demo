@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{background:#0b1c1c;color:#f5e6c8;font:12px sans-serif;margin:0;padding:6px}
+.row{display:flex;align-items:center;gap:8px;border-bottom:1px solid #1e3a3a}
+.k{width:64px;font-family:monospace;font-size:11px;color:#8fb}
+canvas{background:#0f2626;border-radius:4px}
+</style></head><body><div id="out"></div><script>
+const TW=425, TH=235;
+fetch('./words3d.json').then(r=>r.json()).then(data=>{
+  const out=document.getElementById('out');
+  Object.keys(data).forEach(k=>{
+    const w=data[k];
+    const row=document.createElement('div'); row.className='row';
+    const lab=document.createElement('div'); lab.className='k'; lab.textContent=k;
+    row.appendChild(lab);
+    const draw=(scale,label)=>{
+      const S=0.42;
+      const c=document.createElement('canvas');
+      c.width=Math.ceil(TW*S)+16; c.height=200;
+      const ctx=c.getContext('2d');
+      ctx.translate(c.width/2, 150);
+      ctx.scale(S*scale,-S*scale);
+      ctx.fillStyle='#f7ecd2';
+      for(const g of w.glyphs){
+        ctx.beginPath();
+        for(const cmd of g.cmds){
+          const o=cmd[0];
+          if(o==='M')ctx.moveTo(cmd[1]+g.x-w.width/2,cmd[2]+g.y);
+          else if(o==='L')ctx.lineTo(cmd[1]+g.x-w.width/2,cmd[2]+g.y);
+          else if(o==='Q')ctx.quadraticCurveTo(cmd[1]+g.x-w.width/2,cmd[2]+g.y,cmd[3]+g.x-w.width/2,cmd[4]+g.y);
+          else if(o==='C')ctx.bezierCurveTo(cmd[1]+g.x-w.width/2,cmd[2]+g.y,cmd[3]+g.x-w.width/2,cmd[4]+g.y,cmd[5]+g.x-w.width/2,cmd[6]+g.y);
+          else if(o==='Z')ctx.closePath();
+        }
+        ctx.fill();
+      }
+      row.appendChild(c);
+    };
+    draw(TW/w.width);                                    // before: by width
+    draw(Math.min(TH/w.body, TW/w.width));               // after: by letter height
+    out.appendChild(row);
+  });
+  document.title='ready';
+});
+</script></body></html>
