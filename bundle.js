@@ -74102,8 +74102,8 @@ function glyphGeometry(cmds, depth, bevel) {
       bevelEnabled: true,
       bevelThickness: bevel * 0.65,
       bevelSize: bevel,
-      bevelSegments: 2,
-      curveSegments: 6,
+      bevelSegments: 5,
+      curveSegments: 8,
       steps: 1
     });
     g.computeVertexNormals();
@@ -74112,8 +74112,8 @@ function glyphGeometry(cmds, depth, bevel) {
   if (!geos.length) return null;
   return geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
 }
-var DEPTH = 78;
-var BEVEL = 9;
+var DEPTH = 240;
+var BEVEL = 26;
 var GOLD = 13212238;
 var CREAM = 16183004;
 function buildWord(word) {
@@ -74146,7 +74146,7 @@ function buildWord(word) {
       const geo = glyphGeometry(g.cmds, DEPTH, BEVEL);
       if (!geo) continue;
       const mesh = new Mesh(geo, joinedMat);
-      mesh.position.set(g.x, g.y, 0);
+      mesh.position.set(g.x, g.y, -DEPTH / 2);
       joined.add(mesh);
       if (center === null && g.adv > 0) center = g.x + g.adv / 2;
     }
@@ -74158,7 +74158,7 @@ function buildWord(word) {
       const geo = glyphGeometry(letter.cmds, DEPTH, BEVEL);
       if (geo) {
         const mesh = new Mesh(geo, isoMat);
-        mesh.position.set(-letter.adv / 2, 0, 0);
+        mesh.position.set(-letter.adv / 2, 0, -DEPTH / 2);
         iso.add(mesh);
       }
     }
@@ -74236,6 +74236,46 @@ function play(buf) {
   src.connect(g).connect(audio.ctx.destination);
   src.start();
 }
+var SCENES = [
+  { f: "./audio/scene1.mp3", t: "\u0623\u064E\u0647\u0652\u0644\u064B\u0627 \u064A\u064E\u0627 \u0635\u064E\u062F\u0650\u064A\u0642\u064E\u062A\u0650\u064A! \u0627\u0646\u0652\u0638\u064F\u0631\u0650\u064A \u0625\u0650\u0644\u064E\u0649 \u0627\u0644 \u0641\u0650\u064A \u0623\u064E\u0648\u0651\u064E\u0644\u0650 \u0627\u0644\u0652\u0643\u064E\u0644\u0650\u0645\u064E\u0629\u0650." },
+  { f: "./audio/scene2.mp3", t: "\u0627\u0644\u0644\u0651\u064E\u0627\u0645\u064F \u0627\u0644\u0652\u0642\u064E\u0645\u064E\u0631\u0650\u064A\u0651\u064E\u0629\u064F \u062A\u064F\u0643\u0652\u062A\u064E\u0628\u064F \u0648\u064E\u062A\u064F\u0646\u0652\u0637\u064E\u0642\u064F." },
+  { f: "./audio/scene3.mp3", t: "\u0627\u0644\u0652\u0622\u0646\u064E \u0633\u064E\u062A\u064E\u0638\u0652\u0647\u064E\u0631\u064F \u0627\u0644\u0652\u0643\u064E\u0644\u0650\u0645\u064E\u0627\u062A\u064F \u0637\u064E\u0627\u0626\u0650\u0631\u064E\u0629\u064B \u0641\u0650\u064A \u0627\u0644\u0652\u0647\u064E\u0648\u064E\u0627\u0621\u0650." }
+];
+var narr = { playing: false, idx: 0, el: null };
+function stopNarration() {
+  narr.playing = false;
+  if (narr.el) { narr.el.pause(); narr.el = null; }
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  const b = document.querySelector("#btnNarr");
+  if (b) b.textContent = "\u25B6 \u0627\u0644\u0634\u0631\u062D \u0627\u0644\u0635\u0648\u062A\u064A";
+}
+function playScene(i6) {
+  if (!narr.playing) return;
+  if (i6 >= SCENES.length) { stopNarration(); return; }
+  narr.idx = i6;
+  const sc = SCENES[i6];
+  const a = new Audio(sc.f);
+  narr.el = a;
+  a.onended = () => playScene(i6 + 1);
+  a.onerror = () => {
+    if (!narr.playing) return;
+    if (window.speechSynthesis) {
+      const u = new SpeechSynthesisUtterance(sc.t);
+      u.lang = "ar";
+      u.rate = 0.8;
+      u.onend = () => playScene(i6 + 1);
+      speechSynthesis.speak(u);
+    } else playScene(i6 + 1);
+  };
+  a.play().catch(() => a.onerror());
+}
+function toggleNarration() {
+  if (narr.playing) { stopNarration(); return; }
+  narr.playing = true;
+  const b = document.querySelector("#btnNarr");
+  if (b) b.textContent = "\u23F9 \u0648\u0642\u0641 \u0627\u0644\u0634\u0631\u062D";
+  playScene(0);
+}
 var current = null;
 var wordHolder = null;
 function mountWord(index) {
@@ -74301,6 +74341,7 @@ function tick() {
       state.floatBase.z + Math.cos(t * 0.7) * 6e-3
     );
     current.root.rotation.z = Math.sin(t * 0.62) * 0.035;
+    current.root.rotation.y = Math.sin(t * 0.55) * 0.32;
     current.root.rotation.x = -0.08 + Math.sin(t * 0.8) * 0.02;
     current.clusters.forEach((c6) => {
       c6.group.position.lerp(c6.target, 0.14);
@@ -74344,6 +74385,7 @@ function wireUI(mode) {
     scatterTargets();
     applyState(false);
   });
+  $7("#btnNarr").addEventListener("click", toggleNarration);
   $7("#btnSound").addEventListener("click", () => {
     initAudio();
     state.sound = !state.sound;
@@ -74355,8 +74397,8 @@ function wireUI(mode) {
   });
 }
 function addLights(scene, camera) {
-  scene.add(new AmbientLight(16777215, 0.75));
-  const key = new DirectionalLight(16773590, 1.7);
+  scene.add(new AmbientLight(16777215, 0.5));
+  const key = new DirectionalLight(16773590, 2.3);
   key.position.set(0.6, 1.2, 1.6);
   scene.add(key);
   const rim = new DirectionalLight(9426640, 0.7);
@@ -74382,22 +74424,35 @@ async function startCamera() {
   addLights(scene, camera);
   const anchor = mindarThree.addAnchor(0);
   wordHolder = new Group();
-  anchor.group.add(wordHolder);
+  const world = new Group();
+  world.matrixAutoUpdate = false;
+  world.visible = false;
+  scene.add(world);
+  world.add(wordHolder);
+  let tracked = false;
   WORD_WIDTH = 0.58;
   const sh3 = makeShadow(0.5);
   sh3.position.set(0, 0.43, 4e-3);
-  anchor.group.add(sh3);
+  world.add(sh3);
   state.floatBase.set(0, 0.52, 0.13);
   mountWord(0);
   anchor.onTargetFound = () => {
+    tracked = true;
     statusEl.textContent = "\u062A\u0645 \u0627\u0644\u062A\u0639\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u2713";
   };
   anchor.onTargetLost = () => {
+    tracked = false;
+    hintEl.textContent = "\u0627\u0644\u0645\u062D\u062A\u0648\u0649 \u062B\u0627\u0628\u062A \u0645\u0643\u0627\u0646\u0647. \u062A\u0642\u062F\u0631 \u062A\u0646\u0632\u0651\u0644 \u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u0648\u062A\u0641\u0636\u0644 \u062A\u0634\u0648\u0641\u0647";
     statusEl.textContent = "\u0648\u062C\u0651\u0647 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0639\u0644\u0649 \u0627\u0644\u0628\u0637\u0627\u0642\u0629";
   };
   await mindarThree.start();
   statusEl.textContent = "\u0648\u062C\u0651\u0647 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0639\u0644\u0649 \u0627\u0644\u0628\u0637\u0627\u0642\u0629";
   renderer.setAnimationLoop(() => {
+    if (tracked) {
+      world.matrix.copy(anchor.group.matrix);
+      world.visible = true;
+    }
+    world.matrixWorldNeedsUpdate = true;
     tick();
     renderer.render(scene, camera);
   });
