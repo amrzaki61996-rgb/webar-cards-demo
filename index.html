@@ -3,65 +3,149 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1414">
 <title>بطاقة اللام الشمسية والقمرية — تجربة WebAR</title>
 <style>
-  :root{ --teal:#0F3D3E; --gold:#C4964A; --cream:#FBF3E4; --rust:#B0543A; }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:#0b1414;color:var(--cream);font-family:"Segoe UI",Tahoma,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-  #stage{position:fixed;inset:0;overflow:hidden}
-  #stage video, #stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:16px 16px 22px}
-  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .badge{background:rgba(11,20,20,.72);border:1px solid rgba(196,150,74,.5);border-radius:14px;padding:8px 14px;font-size:15px;line-height:1.35;backdrop-filter:blur(6px)}
-  .badge b{color:var(--gold);font-weight:700}
-  .status{font-size:13px;opacity:.85;margin-top:4px}
-  .bottom{display:flex;flex-direction:column;align-items:center;gap:10px}
-  .hint{background:rgba(11,20,20,.72);border:1px solid rgba(196,150,74,.35);border-radius:14px;padding:9px 16px;font-size:15px;text-align:center;backdrop-filter:blur(6px)}
-  .row{display:flex;gap:8px;pointer-events:auto;flex-wrap:wrap;justify-content:center}
-  button{font-family:inherit;font-size:14px;padding:10px 16px;border-radius:12px;border:1px solid rgba(196,150,74,.6);background:rgba(15,61,62,.85);color:var(--cream);cursor:pointer}
-  button:active{transform:scale(.97)}
-  button.primary{background:var(--gold);color:#22180a;border-color:var(--gold);font-weight:700}
-  #start{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%, #12312f, #08100f 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;z-index:10}
-  #start h1{font-size:24px;line-height:1.4}
-  #start p{font-size:15px;line-height:1.7;opacity:.85;max-width:340px}
-  #start .btns{display:flex;flex-direction:column;gap:10px;width:min(320px,80vw)}
+  @font-face{font-family:'Cairo';src:url('./assets/cairo.woff2') format('woff2');font-weight:200 900;font-display:swap}
+  :root{ --teal:#0F3D3E; --gold:#C4964A; --gold2:#E8B96B; --cream:#FBF3E4; --rust:#B0543A; --sun:#F0A83C; --moon:#7FB2C9; }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#0b1414;color:var(--cream);font-family:'Cairo','Segoe UI',Tahoma,sans-serif;overflow:hidden;overscroll-behavior:none}
+  #stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 35%, #173a38 0%, #0a1413 65%, #060d0d 100%);touch-action:none}
+  #stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   .hidden{display:none !important}
-  #err{position:fixed;bottom:80px;left:16px;right:16px;background:rgba(120,30,20,.9);border-radius:12px;padding:10px 14px;font-size:13px;display:none;z-index:20}
+
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px 14px 18px}
+  .top{display:flex;align-items:flex-start;gap:10px}
+  .badge{background:rgba(8,18,18,.74);border:1px solid rgba(196,150,74,.45);border-radius:16px;padding:8px 14px;backdrop-filter:blur(8px);flex:1}
+  .badge .t{font-size:14px;font-weight:700;color:var(--gold2);letter-spacing:.2px}
+  .badge .s{font-size:12px;opacity:.9;margin-top:2px;display:flex;align-items:center;gap:6px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#5ad46e;box-shadow:0 0 8px #5ad46e;flex:none}
+  .dot.warn{background:var(--gold2);box-shadow:0 0 8px var(--gold2);animation:pulse 1.6s infinite}
+  .dot.off{background:#7b8b8b;box-shadow:none}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .sound{pointer-events:auto;width:44px;height:44px;flex:none;border-radius:14px;font-size:18px;display:grid;place-items:center;background:rgba(8,18,18,.74);border:1px solid rgba(196,150,74,.45);color:var(--cream)}
+
+  .bottom{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .caption{background:rgba(8,18,18,.78);border:1px solid rgba(196,150,74,.4);border-radius:16px;padding:10px 16px;font-size:16px;font-weight:700;line-height:1.5;text-align:center;backdrop-filter:blur(8px);max-width:94vw;min-height:0;transition:opacity .25s}
+  .caption:empty{display:none}
+  .caption .small{display:block;font-size:12.5px;font-weight:400;opacity:.8;margin-top:3px}
+  .row{display:flex;gap:8px;pointer-events:auto;flex-wrap:wrap;justify-content:center}
+  button{font-family:inherit;font-size:14px;font-weight:700;padding:11px 16px;border-radius:14px;border:1px solid rgba(196,150,74,.55);background:rgba(15,61,62,.88);color:var(--cream);cursor:pointer;transition:transform .12s, background .2s}
+  button:active{transform:scale(.96)}
+  button.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231a08;border-color:var(--gold2)}
+  button.ghost{background:rgba(8,18,18,.6);border-color:rgba(196,150,74,.3);font-weight:400}
+  button.quiz{background:linear-gradient(180deg,#2b7f6f,#1d5f53);border-color:#3fa08c;color:#eafff9}
+
+  /* ---------- start ---------- */
+  #start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:26px;text-align:center;z-index:20;
+    background:radial-gradient(circle at 50% 25%, #1a4442 0%, #0a1615 60%, #050b0b 100%)}
+  #start .logo{width:96px;height:96px;border-radius:28px;display:grid;place-items:center;font-size:44px;font-weight:900;color:#231a08;
+    background:linear-gradient(160deg,var(--gold2),var(--gold));box-shadow:0 12px 40px rgba(196,150,74,.35)}
+  #start h1{font-size:23px;line-height:1.45;font-weight:900}
+  #start h1 span{color:var(--gold2)}
+  #start p{font-size:14px;line-height:1.75;opacity:.82;max-width:330px}
+  #start .btns{display:flex;flex-direction:column;gap:10px;width:min(330px,84vw);margin-top:6px}
+  #start .btns button{padding:15px;font-size:16px}
+  #start .ver{font-size:11px;opacity:.45}
+
+  /* ---------- quiz ---------- */
+  #quiz{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;padding:14px 14px 20px;
+    background:radial-gradient(circle at 50% 22%, #12312f 0%, #07100f 62%, #050b0b 100%)}
+  .qtop{display:flex;align-items:center;gap:10px;font-size:13px}
+  .qtop .pill{background:rgba(196,150,74,.16);border:1px solid rgba(196,150,74,.45);border-radius:999px;padding:5px 12px;font-weight:700}
+  .qtop .grow{flex:1}
+  .qtop .x{width:38px;height:38px;border-radius:12px;padding:0;font-size:16px;font-weight:400;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.15)}
+  .qbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+  .qask{font-size:13px;opacity:.75;letter-spacing:.3px}
+  .qword{font-size:clamp(44px,15vw,72px);font-weight:900;line-height:1.25;color:var(--cream);text-shadow:0 6px 30px rgba(196,150,74,.35);padding:6px 10px}
+  .qword.pop{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+  .speak{display:flex;align-items:center;gap:8px;font-size:14px;padding:11px 20px;border-radius:999px;background:rgba(196,150,74,.16);border-color:rgba(196,150,74,.55);color:var(--gold2)}
+  .qbtns{display:flex;gap:12px;width:100%;max-width:420px;margin-top:4px}
+  .qbtns button{flex:1;padding:18px 8px;font-size:16px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .qbtns .sun{background:linear-gradient(180deg,rgba(240,168,60,.95),rgba(200,120,30,.95));border-color:#f5c47a;color:#22180a}
+  .qbtns .moon{background:linear-gradient(180deg,rgba(127,178,201,.95),rgba(70,120,150,.95));border-color:#a9d2e4;color:#08181f}
+  .qbtns button[disabled]{opacity:.45}
+  .qbtns button.picked{outline:3px solid var(--cream);outline-offset:2px}
+  .qfeed{width:100%;max-width:420px;border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.7;text-align:right;border:1px solid transparent}
+  .qfeed.ok{background:rgba(90,212,110,.12);border-color:rgba(90,212,110,.5)}
+  .qfeed.no{background:rgba(176,84,58,.14);border-color:rgba(176,84,58,.55)}
+  .qfeed b{color:var(--gold2)}
+  .qnext{align-self:center;margin-top:2px;padding:12px 26px}
+  #qEnd{position:fixed;inset:0;z-index:31;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;text-align:center;
+    background:radial-gradient(circle at 50% 30%, #1a4442 0%, #08100f 70%)}
+  #qEnd .stars{font-size:40px;letter-spacing:6px}
+  #qEnd .score{font-size:20px;font-weight:900;color:var(--gold2)}
+  #qEnd p{font-size:14px;opacity:.8;line-height:1.7;max-width:320px}
+  #err{position:fixed;bottom:86px;left:14px;right:14px;background:rgba(120,30,20,.92);border-radius:14px;padding:10px 14px;font-size:13px;display:none;z-index:40}
 </style>
 </head>
 <body>
 <div id="stage"></div>
 
-<div class="hud">
+<div id="hud" class="hidden">
   <div class="top">
     <div class="badge">
-      <div><b>اللام الشمسية والقمرية</b></div>
-      <div class="status" id="status">جاهز</div>
-      <div class="status" style="opacity:.55;font-size:11px">الإصدار v3</div>
+      <div class="t">اللام الشمسية والقمرية</div>
+      <div class="s"><span class="dot" id="dot"></span><span id="status">جاهز</span></div>
     </div>
+    <button class="sound" id="btnSound" aria-label="الصوت">🔊</button>
   </div>
   <div class="bottom">
-    <div class="hint" id="hint">اضغط على الشاشة: الكلمة تتفكك لحروفها، واضغط تاني: ترجع تتلم</div>
+    <div class="caption" id="caption"></div>
     <div class="row">
-      <button id="btnNarr" class="primary">▶ الشرح الصوتي</button>
+      <button class="primary" id="btnNarr">▶ الشرح</button>
+      <button class="quiz" id="btnQuiz">التمرين</button>
       <button id="btnWord">الكلمة: الشمس</button>
-      <button id="btnSound">الصوت: مفتوح</button>
-      <button id="btnMode">بدون كاميرا</button>
+      <button class="ghost" id="btnMode">بدون كاميرا</button>
     </div>
   </div>
 </div>
 
 <div id="start">
-  <h1>بطاقة اللام الشمسية والقمرية<br><span style="color:#C4964A">تجربة WebAR</span></h1>
-  <p>وجّه الكاميرا على البطاقة المطبوعة، والكلمة هتطلع مجسمة وطايرة فوقها. اضغط على الشاشة تتفكك لحروفها، واضغط تاني ترجع تتلم.</p>
-  <p style="font-size:12px;opacity:.5">الإصدار v3 — لو الصفحة قديمة، اقفل التاب وافتح الرابط من جديد</p>
+  <div class="logo">ل</div>
+  <h1>بطاقة اللام<br><span>الشمسية والقمرية</span></h1>
+  <p>وجّه الكاميرا على البطاقة، والكلمة تطلع مجسمة ثلاثية الأبعاد فوقها. لفّها بإصبعك ٣٦٠ درجة، واضغط عليها تتفكك لحروفها. ولو شلت البطاقة من قدام الكاميرا التفاعل بيكمل عادي.</p>
   <div class="btns">
     <button class="primary" id="goCam">افتح الكاميرا</button>
     <button id="goDemo">تجربة من غير كاميرا</button>
   </div>
+  <div class="ver">الإصدار 4</div>
+</div>
+
+<div id="quiz" class="hidden">
+  <div class="qtop">
+    <span class="pill" id="qProg">١ / ١٢</span>
+    <span class="pill" id="qScore">✓ ٠</span>
+    <span class="grow"></span>
+    <button class="x" id="qClose">✕</button>
+  </div>
+  <div class="qbody">
+    <div class="qask">اسمعي الكلمة، وبعدين اختاري</div>
+    <div class="qword" id="qWord">الشَّمْس</div>
+    <button class="speak" id="qPlay">🔊 اسمعي الكلمة</button>
+    <div class="qbtns">
+      <button class="sun" id="qSun">☀️ لام شمسية</button>
+      <button class="moon" id="qMoon">🌙 لام قمرية</button>
+    </div>
+    <div class="qfeed hidden" id="qFeed"></div>
+    <button class="primary qnext hidden" id="qNext">التالي ←</button>
+  </div>
+</div>
+
+<div id="qEnd" class="hidden">
+  <div class="stars" id="eStars">⭐⭐⭐</div>
+  <div class="score" id="eScore">١٠ / ١٢</div>
+  <p id="eMsg">شغل عظيم! لسه محتاجين شوية تدريب على الحروف الشمسية.</p>
+  <div class="btns" style="display:flex;flex-direction:column;gap:10px;width:min(320px,84vw)">
+    <button class="primary" id="eAgain">أعيدي التمرين</button>
+    <button class="ghost" id="eClose">رجوع للبطاقة</button>
+  </div>
 </div>
 
 <div id="err"></div>
-<script type="module" src="./bundle.js?v=3"></script>
+<script type="module" src="./bundle.js?v=4"></script>
 </body>
 </html>
