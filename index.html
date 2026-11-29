@@ -2,6 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1414">
 <title>بطاقة اللام الشمسية والقمرية — تجربة WebAR</title>
@@ -48,7 +51,7 @@
   #start p{font-size:14px;line-height:1.75;opacity:.82;max-width:330px}
   #start .btns{display:flex;flex-direction:column;gap:10px;width:min(330px,84vw);margin-top:6px}
   #start .btns button{padding:15px;font-size:16px}
-  #start .ver{font-size:11px;opacity:.45}
+  #start .ver{font-weight:800;font-size:13px;opacity:.85;color:#e8b96b;letter-spacing:.5px;margin-top:10px}
 
   /* ---------- quiz ---------- */
   #quiz{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;padding:14px 14px 20px;
@@ -80,11 +83,23 @@
   #qEnd .score{font-size:20px;font-weight:900;color:var(--gold2)}
   #qEnd p{font-size:14px;opacity:.8;line-height:1.7;max-width:320px}
   #err{position:fixed;bottom:86px;left:14px;right:14px;background:rgba(120,30,20,.92);border-radius:14px;padding:10px 14px;font-size:13px;display:none;z-index:40}
+#load{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  background:radial-gradient(circle at 50% 35%, #143a37 0%, #060d0c 70%);transition:opacity .45s ease}
+#load.gone{opacity:0;pointer-events:none}
+#load .spin{width:46px;height:46px;border-radius:50%;border:3px solid rgba(232,185,107,.25);border-top-color:#e8b96b;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#load .ltxt{font-size:14px;color:#cfe3df;letter-spacing:.5px}
+#err.sticky{display:block}
 .credits{max-width:340px;margin:14px auto 0;font-size:10.5px;line-height:1.6;color:#7fa7a0;text-align:center}
 </style>
 </head>
 <body>
 <div id="stage"></div>
+
+<div id="load">
+  <div class="spin"></div>
+  <div class="ltxt">جاري التحميل…</div>
+</div>
 
 <div id="hud" class="hidden">
   <div class="top">
@@ -113,11 +128,11 @@
     <button class="primary" id="goCam">افتح الكاميرا</button>
     <button id="goDemo">تجربة من غير كاميرا</button>
   </div>
-  <div class="ver">الإصدار 9.2</div>
+  <div class="ver">الإصدار 9.3</div>
   <div class="credits">مصادر ثلاثية الأبعاد: Poly Haven (CC0) · نماذج الحيوانات من مشروع 0 A.D. — Wildfire Games (CC BY-SA 3.0) · صور الشمس والقمر: Solar System Scope (CC BY 4.0) · نماذج القمر والسلة والمعلمة من Sketchfab (قدّمها العميل)</div>
 </div>
 
 <div id="err"></div>
-<script type="module" src="./bundle.js?v=9.2"></script>
+<script type="module" src="./bundle.js?v=9.3"></script>
 </body>
 </html>
