@@ -96,6 +96,10 @@
   html.xrlive,html.xrlive body,html.xrlive #stage{background:transparent !important}
   html.xrlive #stage canvas{visibility:hidden}
 </style>
+<script>/*xrBoot*/(function(){function b(t,d){try{var e=document.getElementById('xrBootErr');if(!e){e=document.createElement('div');e.id='xrBootErr';e.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#5a1620;color:#fff;border-radius:12px;padding:10px 12px;font:600 14px/1.6 system-ui;direction:rtl;text-align:right';(document.body||document.documentElement).appendChild(e);}e.innerHTML='';var a=document.createElement('div');a.textContent=t;var c=document.createElement('div');c.style.cssText='direction:ltr;text-align:left;font-weight:400;font-size:12px;word-break:break-all';c.textContent=d;e.appendChild(a);e.appendChild(c);}catch(x){}}
+window.addEventListener('error',function(ev){b('حصلت مشكلة في تحميل الصفحة',(ev.message||'')+' '+(ev.filename||''));});
+window.addEventListener('unhandledrejection',function(ev){b('حصلت مشكلة',String(ev.reason&&ev.reason.message||ev.reason));});
+window.__xrBootErr=b;})();</script>
 </head>
 <body>
 <div id="stage"></div>
@@ -138,6 +142,6 @@
 </div>
 
 <div id="err"></div>
-<script type="module" src="./bundle-xr.js?v=10.2xr"></script>
+<script type="module" src="./bundle-xr.js?v=10.2xr" onerror="window.__xrBootErr('تعذّر تحميل ملف التطبيق','bundle-xr.js')"></script><noscript>الصفحة محتاجة JavaScript</noscript>
 </body>
 </html>
