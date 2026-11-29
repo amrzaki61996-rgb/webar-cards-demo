@@ -101,7 +101,7 @@
 window.addEventListener('error',function(ev){b('حصلت مشكلة في تحميل الصفحة',(ev.message||'')+' '+(ev.filename||''));});
 window.addEventListener('unhandledrejection',function(ev){b('حصلت مشكلة',String(ev.reason&&ev.reason.message||ev.reason));});
 window.__xrBootErr=b;
-var BUILD='xr4';window.__xrBuild=BUILD;
+var BUILD='xr5';window.__xrBuild=BUILD;
 try{fetch('xr/version.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===BUILD)return;var u=new URL(location.href);if(u.searchParams.get('v')===j.v)return;u.searchParams.set('v',j.v);u.searchParams.set('ts',String(Date.now()));location.replace(u.toString());}).catch(function(){});}catch(x){}
 })();</script>
 </head>
@@ -141,11 +141,11 @@ try{fetch('xr/version.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){
     <button class="primary" id="goCam">افتح الكاميرا</button>
     <button id="goDemo">تجربة من غير كاميرا</button>
   </div>
-  <div class="ver">الإصدار 10.2 · واقع معزز حقيقي (WebXR) · xr4</div>
+  <div class="ver">الإصدار 10.2 · واقع معزز حقيقي (WebXR) · xr5</div>
   <div class="credits">مصادر ثلاثية الأبعاد: Poly Haven (CC0) · نماذج الحيوانات من مشروع 0 A.D. — Wildfire Games (CC BY-SA 3.0) · صور الشمس والقمر: Solar System Scope (CC BY 4.0) · نماذج القمر والسلة والمعلمة من Sketchfab (قدّمها العميل)</div>
 </div>
 
 <div id="err"></div>
-<script type="module" src="./bundle-xr.js?v=xr4" onerror="window.__xrBootErr('تعذّر تحميل ملف التطبيق','bundle-xr.js')"></script><noscript>الصفحة محتاجة JavaScript</noscript>
+<script type="module" src="./bundle-xr.js?v=xr5" onerror="window.__xrBootErr('تعذّر تحميل ملف التطبيق','bundle-xr.js')"></script><noscript>الصفحة محتاجة JavaScript</noscript>
 </body>
 </html>
