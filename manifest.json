@@ -1,0 +1,26 @@
+{
+  "name": "الحركات القصيرة - بطاقات الواقع المعزز",
+  "short_name": "الحركات القصيرة",
+  "description": "بطاقة المهارة الأولى: الحركات القصيرة، مع المعلمة والصندوق والاختبار.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./ar-skill1-v7-212ed9b4.html",
+  "scope": "./",
+  "id": "./ar-skill1-v7-212ed9b4.html",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "fullscreen"
+  ],
+  "orientation": "portrait",
+  "background_color": "#1b1d2e",
+  "theme_color": "#1b1d2e",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
